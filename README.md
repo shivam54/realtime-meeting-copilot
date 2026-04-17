@@ -6,8 +6,8 @@ The app listens to live mic audio, transcribes in rolling chunks, generates exac
 
 ## Submission links
 
-- Deployed URL: `<ADD_DEPLOYED_URL_HERE>`
-- GitHub repo: `<ADD_GITHUB_REPO_URL_HERE>`
+- Deployed URL: `https://realtime-meeting-copilot.vercel.app/`
+- GitHub repo: `https://github.com/shivam54/realtime-meeting-copilot`
 
 ## What this app does
 
