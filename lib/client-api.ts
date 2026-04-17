@@ -11,8 +11,26 @@ function inferExtFromMime(mime: string): string {
   return "webm";
 }
 
+function sanitizeMime(raw: string): string {
+  const base = raw.split(";")[0]?.trim().toLowerCase();
+  if (!base) return "audio/webm";
+  const allowed = new Set([
+    "audio/flac",
+    "audio/mp3",
+    "audio/mp4",
+    "audio/mpeg",
+    "audio/mpga",
+    "audio/m4a",
+    "audio/ogg",
+    "audio/opus",
+    "audio/wav",
+    "audio/webm",
+  ]);
+  return allowed.has(base) ? base : "audio/webm";
+}
+
 function normalizeAudioFile(blob: Blob): File {
-  const mime = blob.type?.trim() || "audio/webm";
+  const mime = sanitizeMime(blob.type?.trim() || "");
   const ext = inferExtFromMime(mime);
   return new File([blob], `chunk.${ext}`, { type: mime });
 }

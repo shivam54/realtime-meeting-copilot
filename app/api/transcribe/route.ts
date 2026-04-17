@@ -4,6 +4,24 @@ import { WHISPER_MODEL } from "@/lib/models";
 
 export const runtime = "nodejs";
 
+function sanitizeMime(raw: string): string {
+  const base = raw.split(";")[0]?.trim().toLowerCase();
+  if (!base) return "audio/webm";
+  const allowed = new Set([
+    "audio/flac",
+    "audio/mp3",
+    "audio/mp4",
+    "audio/mpeg",
+    "audio/mpga",
+    "audio/m4a",
+    "audio/ogg",
+    "audio/opus",
+    "audio/wav",
+    "audio/webm",
+  ]);
+  return allowed.has(base) ? base : "audio/webm";
+}
+
 export async function POST(req: Request) {
   const token = getBearerToken(req);
   if (!token) return unauthorized();
@@ -24,11 +42,9 @@ export async function POST(req: Request) {
   upstream.append("model", WHISPER_MODEL);
   upstream.append("response_format", "json");
   const incoming = file as File;
-  const type = incoming.type?.trim() || "audio/webm";
+  const type = sanitizeMime(incoming.type?.trim() || "");
   const name = incoming.name || "audio.webm";
-  const normalized = incoming.type
-    ? incoming
-    : new File([incoming], name, { type });
+  const normalized = new File([incoming], name, { type });
   upstream.append("file", normalized, normalized.name);
 
   const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
